@@ -62,7 +62,7 @@ public class AuthController {
                 .nombre(request.getNombre())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .rol(Rol.ADMIN)
+                .rol(Rol.USER)
                 .activo(true)
                 .build();
 
