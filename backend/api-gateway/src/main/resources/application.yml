@@ -22,6 +22,8 @@ springdoc:
         url: /api/pedidos/v3/api-docs
       - name: Customer Service API
         url: /api/clientes/v3/api-docs
+      - name: Notification Service API
+        url: /api/notificaciones/v3/api-docs
 
       routes:
         - id: product-service
@@ -62,6 +64,16 @@ springdoc:
             - name: CircuitBreaker
               args:
                 name: customer-cb
+                fallbackUri: forward:/fallback/generic
+
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notificaciones/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: notification-cb
                 fallbackUri: forward:/fallback/generic
 
       globalcors:

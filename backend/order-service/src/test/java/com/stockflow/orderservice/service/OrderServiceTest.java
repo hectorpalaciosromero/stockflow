@@ -12,6 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.amqp.core.AmqpTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -36,6 +38,9 @@ public class OrderServiceTest {
     @Mock
     private InventoryClient inventoryClient;
 
+    @Mock
+    private AmqpTemplate rabbitTemplate;
+
     @InjectMocks
     private OrderService orderService;
 
@@ -51,6 +56,9 @@ public class OrderServiceTest {
         pedidoRequest.setClienteId(1L);
         pedidoRequest.setObservaciones("Entregar por la tarde");
         pedidoRequest.setDetalles(List.of(detalleRequest));
+
+        ReflectionTestUtils.setField(orderService, "exchange", "stockflow.exchange");
+        ReflectionTestUtils.setField(orderService, "orderCreatedRoutingKey", "order.created.routing.key");
     }
 
     @Test
@@ -95,7 +103,7 @@ public class OrderServiceTest {
         verify(customerClient, times(1)).getCliente(1L);
         verify(productClient, times(1)).getProducto(101L);
         verify(inventoryClient, times(1)).getStock(101L);
-        verify(inventoryClient, times(1)).descontarStock(any(StockRequest.class));
+        verify(rabbitTemplate, times(1)).convertAndSend(eq("stockflow.exchange"), eq("order.created.routing.key"), any(OrderCreatedEvent.class));
         verify(pedidoRepository, times(1)).save(any(Pedido.class));
     }
 
@@ -126,6 +134,6 @@ public class OrderServiceTest {
 
 
         verify(pedidoRepository, never()).save(any(Pedido.class));
-        verify(inventoryClient, never()).descontarStock(any(StockRequest.class));
+        verify(rabbitTemplate, never()).convertAndSend(anyString(), anyString(), any(Object.class));
     }
 }

@@ -19,3 +19,13 @@ spring:
 springdoc:
   api-docs:
     path: /api/pedidos/v3/api-docs
+
+stockflow:
+  rabbitmq:
+    exchange: stockflow.exchange
+    queue:
+      order: stockflow.order.queue
+    routing:
+      order-created: order.created.routing.key
+      stock-reserved: stock.reserved.routing.key
+      stock-failed: stock.failed.routing.key

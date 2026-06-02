@@ -11,11 +11,12 @@ El sistema está construido sobre **Spring Boot 3.2** y orquestado con **Spring 
 - **config-server (`:8888`)**: Configuración centralizada. Expone los archivos `.yml` del directorio `/config-repo` al resto del cluster.
 - **api-gateway (`:8080`)**: Proxy inverso y punto único de entrada. Implementa validación de tokens JWT y protección contra fallos mediante Circuit Breaker (Resilience4j).
 
-### Core de Negocio
+### Core de Negocio & Eventos (EDA)
 - **customer-service (`:8084`)**: Gestión de usuarios, roles (ADMIN/USER) y emisión de JWT.
 - **product-service (`:8081`)**: Catálogo y categorías.
-- **inventory-service (`:8082`)**: Control transaccional de stock.
-- **order-service (`:8083`)**: Orquestador de ventas. Utiliza **OpenFeign** para comunicarse síncronamente con Inventario y Clientes garantizando la integridad de la orden.
+- **inventory-service (`:8082`)**: Control transaccional de stock. Suscrito a RabbitMQ para deducción de stock.
+- **order-service (`:8083`)**: Orquestador de ventas (Patrón Saga). Emite eventos a RabbitMQ.
+- **notification-service (`-`)**: Consumidor asíncrono para enviar notificaciones de estado por correo (RabbitMQ).
 
 ---
 
@@ -33,7 +34,7 @@ Credenciales por defecto:
 - **Password:** `hectorpalacios`
 
 ### Compilación Global
-Para compilar los 7 módulos simultáneamente desde la raíz del directorio `/backend`:
+Para compilar los 8 módulos simultáneamente desde la raíz del directorio `/backend`:
 ```bash
 mvn clean install -DskipTests
 ```

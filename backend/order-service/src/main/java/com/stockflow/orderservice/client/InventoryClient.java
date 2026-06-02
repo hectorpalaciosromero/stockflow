@@ -13,10 +13,4 @@ public interface InventoryClient {
 
     @GetMapping("/api/inventario/producto/{productoId}")
     StockResponse getStock(@PathVariable("productoId") Long productoId);
-
-    @PutMapping("/api/inventario/salida")
-    StockResponse descontarStock(@RequestBody StockRequest request);
-
-    @PutMapping("/api/inventario/entrada")
-    StockResponse devolverStock(@RequestBody StockRequest request);
 }

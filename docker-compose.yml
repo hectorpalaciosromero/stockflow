@@ -20,6 +20,23 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: stockflow-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - stockflow-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   eureka-server:
     build:
       context: ./backend/eureka-server
@@ -70,6 +87,7 @@ services:
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
       - DB_HOST=mysql-db
       - EUREKA_HOST=eureka-server
+      - RABBITMQ_HOST=rabbitmq
     depends_on:
       mysql-db:
         condition: service_healthy
@@ -88,6 +106,7 @@ services:
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
       - DB_HOST=mysql-db
       - EUREKA_HOST=eureka-server
+      - RABBITMQ_HOST=rabbitmq
     depends_on:
       mysql-db:
         condition: service_healthy
@@ -137,6 +156,24 @@ services:
       - "4200:80"
     depends_on:
       - api-gateway
+    networks:
+      - stockflow-net
+
+  notification-service:
+    build:
+      context: ./backend/notification-service
+    container_name: stockflow-notification
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - EUREKA_HOST=eureka-server
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     networks:
       - stockflow-net
 

@@ -17,6 +17,7 @@ Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f ba
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl inventory-service' -WindowStyle Normal
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl customer-service' -WindowStyle Normal
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl order-service' -WindowStyle Normal
+Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl notification-service' -WindowStyle Normal
 Start-Sleep -Seconds 15
 
 Write-Host 'Starting API Gateway...'

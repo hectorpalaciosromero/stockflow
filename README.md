@@ -6,6 +6,7 @@
 ![Angular](https://img.shields.io/badge/Angular-20-red.svg)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-Messaging-FF6600.svg?logo=rabbitmq&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF.svg?logo=github-actions&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/Testing-JUnit_5-25A162.svg)
 ![Architecture](https://img.shields.io/badge/Architecture-Microservices-purple.svg)
@@ -16,11 +17,11 @@ Este repositorio está estructurado como un **Monorepo**, dividiendo los ecosist
 
 ---
 
-## 🏗️ Estructura del Monorepo
+## 📦 Estructura del Monorepo
 
 ```text
 stockflow/
- ├── backend/            # Ecosistema Java (7 Microservicios + Config Repo)
+ ├── backend/            # Ecosistema Java (8 Microservicios + Config Repo)
  ├── frontend/           # Ecosistema Node (Aplicacion SPA Angular 20)
  ├── .github/workflows/  # Pipeline CI/CD (Integracion Continua)
  ├── docker-compose.yml  # Orquestador Cloud-Native (Modo Produccion)
@@ -40,9 +41,10 @@ stockflow/
 | **config-server** | `:8888` | Infra | Configuración centralizada (`/config-repo`) |
 | **api-gateway** | `:8080` | Infra | Enrutamiento, validación JWT y Circuit Breaker |
 | **product-service** | `:8081` | Core | Catálogo de productos y categorías |
-| **inventory-service** | `:8082` | Core | Control de stock y movimientos historicos |
-| **order-service** | `:8083` | Core | Transacciones de venta (Validacion via Feign) |
-| **customer-service**| `:8084` | Core | Usuarios, roles y emision de tokens JWT |
+| **inventory-service** | `:8082` | Core | Control de stock (Consumidor RabbitMQ) |
+| **order-service** | `:8083` | Core | Transacciones de venta (Productor RabbitMQ) |
+| **customer-service**| `:8084` | Core | Usuarios, roles y emisión de tokens JWT |
+| **notification-service**| `-` | Core | Notificaciones asíncronas (Consumidor RabbitMQ) |
 | **frontend** | `:4200` | UI | Interfaz de usuario (Angular) |
 
 ---
@@ -54,6 +56,7 @@ stockflow/
 - **Node.js 22+**
 - **Maven 3.9+**
 - **MySQL 8** ejecutandose en el puerto 3306.
+- **RabbitMQ 3** ejecutandose en el puerto 5672 (puedes instalarlo local o correrlo vía Docker).
 
 ### 2. Preparar Bases de Datos
 Los microservicios estan aislados y requieren 4 bases de datos independientes. Ejecuta el script raiz para crearlas:
@@ -91,11 +94,11 @@ mvn test
 
 ---
 
-## 📚 Documentación de APIs (Swagger Centralizado)
+## 📚 Documentación API (Swagger)
 
-El ecosistema cuenta con un **API Gateway** configurado como "Centro de Mando" para la documentación. Utilizando Springdoc OpenAPI, el Gateway absorbe y agrupa los contratos JSON de los 4 microservicios core en una sola interfaz interactiva.
+La documentación OpenAPI 3.0 está agregada a nivel del **API Gateway** usando Springdoc. El Gateway unifica dinámicamente las especificaciones JSON de los 4 microservicios en una sola interfaz UI.
 
-Para acceder a la documentación:
+Acceso local:
 👉 **`http://localhost:8080/swagger-ui.html`**
 
 > [!NOTE]
@@ -116,9 +119,11 @@ Para acceder a la documentación:
 
 ---
 
-## 🛡️ Stack Tecnologico Destacado
+## 🚀 Stack Tecnológico Destacado
 
-- **Backend:** Spring Cloud Netflix Eureka, Spring Cloud Config, Spring Cloud Gateway, OpenFeign, Resilience4j (Circuit Breaker).
+- **Arquitectura:** Event-Driven Architecture (EDA), Patrón Saga (Coreografía), CQRS ligero.
+- **Backend:** Spring Cloud Netflix Eureka, Spring Cloud Config, Spring Cloud Gateway, OpenFeign.
+- **Mensajería:** RabbitMQ, Spring AMQP.
 - **Seguridad:** JSON Web Tokens (JWT) firmados con HMAC-SHA256, BCrypt Password Encoding, CORS Global.
 - **Frontend:** Angular 20 Standalone Components, Reactive Forms, HttpInterceptors, AuthGuards.
 - **Persistencia:** Spring Data JPA, Hibernate Dialect MySQL.

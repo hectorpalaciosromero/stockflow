@@ -33,6 +33,7 @@
         <module>inventory-service</module>
         <module>order-service</module>
         <module>customer-service</module>
+        <module>notification-service</module>
     </modules>
 
     <dependencyManagement>

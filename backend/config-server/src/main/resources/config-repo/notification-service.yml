@@ -1,0 +1,14 @@
+server:
+  port: 8085
+
+springdoc:
+  api-docs:
+    path: /api/notificaciones/v3/api-docs
+
+stockflow:
+  rabbitmq:
+    exchange: stockflow.exchange
+    queue:
+      notification: stockflow.notification.queue
+    routing:
+      order-created: order.created.routing.key

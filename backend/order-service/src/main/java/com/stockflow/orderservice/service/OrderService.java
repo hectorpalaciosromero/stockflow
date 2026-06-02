@@ -10,6 +10,8 @@ import com.stockflow.orderservice.model.enums.EstadoPedido;
 import com.stockflow.orderservice.repository.PedidoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.AmqpTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +31,13 @@ public class OrderService {
     private final CustomerClient customerClient;
     private final ProductClient productClient;
     private final InventoryClient inventoryClient;
+    private final AmqpTemplate rabbitTemplate;
+
+    @Value("${stockflow.rabbitmq.exchange}")
+    private String exchange;
+
+    @Value("${stockflow.rabbitmq.routing.order-created}")
+    private String orderCreatedRoutingKey;
 
     @Transactional
     public PedidoResponse crearPedido(PedidoRequest request) {
@@ -80,20 +89,6 @@ public class OrderService {
             detalles.add(detalle);
         }
 
-        for (DetallePedido detalle : detalles) {
-            try {
-                StockRequest stockRequest = StockRequest.builder()
-                        .productoId(detalle.getProductoId())
-                        .cantidad(detalle.getCantidad())
-                        .motivo("Pedido de venta")
-                        .build();
-                inventoryClient.descontarStock(stockRequest);
-            } catch (Exception e) {
-                throw new RuntimeException("Error al descontar stock del producto: "
-                        + detalle.getNombreProducto() + ". " + e.getMessage());
-            }
-        }
-
         String numeroPedido = generarNumeroPedido();
 
         Pedido pedido = Pedido.builder()
@@ -113,7 +108,26 @@ public class OrderService {
         }
 
         pedido = pedidoRepository.save(pedido);
-        log.info("Pedido {} creado. Total: {}", numeroPedido, totalPedido);
+        log.info("Pedido {} guardado en estado CREADO. Total: {}", numeroPedido, totalPedido);
+
+        OrderCreatedEvent event = OrderCreatedEvent.builder()
+                .numeroPedido(pedido.getNumeroPedido())
+                .clienteId(pedido.getClienteId())
+                .clienteNombre(pedido.getClienteNombre())
+                .total(pedido.getTotal())
+                .fechaPedido(pedido.getFechaPedido())
+                .detalles(pedido.getDetalles().stream()
+                        .map(d -> OrderCreatedEvent.DetalleEvent.builder()
+                                .productoId(d.getProductoId())
+                                .nombreProducto(d.getNombreProducto())
+                                .cantidad(d.getCantidad())
+                                .subtotal(d.getSubtotal())
+                                .build())
+                        .collect(Collectors.toList()))
+                .build();
+
+        rabbitTemplate.convertAndSend(exchange, orderCreatedRoutingKey, event);
+        log.info("Evento OrderCreatedEvent publicado para pedido {}", numeroPedido);
 
         return toResponse(pedido);
     }
@@ -172,23 +186,24 @@ public class OrderService {
             throw new RuntimeException("No se puede cancelar un pedido ya entregado");
         }
 
-        for (DetallePedido detalle : pedido.getDetalles()) {
-            try {
-                StockRequest stockRequest = StockRequest.builder()
-                        .productoId(detalle.getProductoId())
-                        .cantidad(detalle.getCantidad())
-                        .motivo("Devolución por cancelación del pedido " + pedido.getNumeroPedido())
-                        .build();
-                inventoryClient.devolverStock(stockRequest);
-            } catch (Exception e) {
-                log.error("Error al devolver stock del producto ID: {}", detalle.getProductoId(), e);
-            }
-        }
-
         pedido.setEstado(EstadoPedido.CANCELADO);
         pedido = pedidoRepository.save(pedido);
 
         log.info("Pedido {} cancelado", pedido.getNumeroPedido());
+        return toResponse(pedido);
+    }
+
+    @Transactional
+    public PedidoResponse cambiarEstadoPorNumero(String numeroPedido, CambioEstadoRequest request) {
+        Pedido pedido = pedidoRepository.findByNumeroPedido(numeroPedido)
+                .orElseThrow(() -> new RuntimeException("Pedido no encontrado con Numero: " + numeroPedido));
+
+        log.info("Cambiando estado del pedido {} de {} a {}",
+                pedido.getNumeroPedido(), pedido.getEstado(), request.getNuevoEstado());
+
+        pedido.setEstado(request.getNuevoEstado());
+        pedido = pedidoRepository.save(pedido);
+
         return toResponse(pedido);
     }
 
