@@ -1,0 +1,59 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">⚡</div>
+      <h1>StockFlow</h1>
+      <p>Gestión de Inventario y Pedidos</p>
+    </div>
+
+    <div class="login-tabs">
+      <button class="tab" [class.active]="isLoginMode" (click)="isLoginMode = true; errorMsg = ''">
+        Iniciar Sesión
+      </button>
+      <button class="tab" [class.active]="!isLoginMode" (click)="isLoginMode = false; errorMsg = ''">
+        Registrarse
+      </button>
+    </div>
+
+    <div class="alert alert--danger" *ngIf="errorMsg">
+      ⚠️ {{ errorMsg }}
+    </div>
+
+    <form *ngIf="isLoginMode" (ngSubmit)="onLogin()">
+      <div class="form-group">
+        <label for="loginEmail">Correo electrónico</label>
+        <input id="loginEmail" type="email" [(ngModel)]="loginEmail" name="email"
+               placeholder="admin@stockflow.com" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" type="password" [(ngModel)]="loginPassword" name="password"
+               placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn--primary btn--full" [disabled]="loading">
+        {{ loading ? 'Ingresando...' : '🔐 Iniciar Sesión' }}
+      </button>
+    </form>
+
+    <form *ngIf="!isLoginMode" (ngSubmit)="onRegister()">
+      <div class="form-group">
+        <label for="regNombre">Nombre completo</label>
+        <input id="regNombre" type="text" [(ngModel)]="regNombre" name="nombre"
+               placeholder="Juan Pérez" required>
+      </div>
+      <div class="form-group">
+        <label for="regEmail">Correo electrónico</label>
+        <input id="regEmail" type="email" [(ngModel)]="regEmail" name="email"
+               placeholder="admin@stockflow.com" required>
+      </div>
+      <div class="form-group">
+        <label for="regPassword">Contraseña</label>
+        <input id="regPassword" type="password" [(ngModel)]="regPassword" name="password"
+               placeholder="Mínimo 6 caracteres" required>
+      </div>
+      <button type="submit" class="btn btn--primary btn--full" [disabled]="loading">
+        {{ loading ? 'Registrando...' : '✨ Crear Cuenta' }}
+      </button>
+    </form>
+  </div>
+</div>

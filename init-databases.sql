@@ -1,0 +1,15 @@
+CREATE DATABASE IF NOT EXISTS db_products
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+CREATE DATABASE IF NOT EXISTS db_inventory
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+CREATE DATABASE IF NOT EXISTS db_orders
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+CREATE DATABASE IF NOT EXISTS db_customers
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;

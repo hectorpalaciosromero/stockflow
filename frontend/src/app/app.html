@@ -1,0 +1,65 @@
+<div class="app-layout" *ngIf="authService.isLoggedIn(); else loginView">
+  <aside class="sidebar">
+    <div class="sidebar__logo">
+      <div class="logo-icon">⚡</div>
+      <h1>StockFlow<span>Inventario & Pedidos</span></h1>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="nav-section">
+        <div class="nav-section__title">Principal</div>
+        <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section__title">Catálogo</div>
+        <a class="nav-item" routerLink="/productos" routerLinkActive="active">
+          <span class="nav-icon">🏷️</span> Productos
+        </a>
+        <a class="nav-item" routerLink="/categorias" routerLinkActive="active">
+          <span class="nav-icon">📁</span> Categorías
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section__title">Operaciones</div>
+        <a class="nav-item" routerLink="/inventario" routerLinkActive="active">
+          <span class="nav-icon">📊</span> Inventario
+        </a>
+        <a class="nav-item" routerLink="/pedidos" routerLinkActive="active">
+          <span class="nav-icon">🛒</span> Pedidos
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section__title">Gestión</div>
+        <a class="nav-item" routerLink="/clientes" routerLinkActive="active">
+          <span class="nav-icon">👤</span> Clientes
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ authService.getUserName().charAt(0) }}</div>
+        <div class="user-details">
+          <span class="user-name">{{ authService.getUserName() }}</span>
+          <span class="user-role">{{ authService.getUserRol() }}</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        🚪 Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>
+
+<ng-template #loginView>
+  <router-outlet />
+</ng-template>
