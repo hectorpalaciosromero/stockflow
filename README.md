@@ -5,11 +5,14 @@
 ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2023.0.1-blueviolet.svg)
 ![Angular](https://img.shields.io/badge/Angular-20-red.svg)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF.svg?logo=github-actions&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/Testing-JUnit_5-25A162.svg)
 ![Architecture](https://img.shields.io/badge/Architecture-Microservices-purple.svg)
 
-**StockFlow** es un sistema empresarial de gestion de inventario y pedidos, disenado bajo una arquitectura de microservicios robusta y tolerante a fallos. 
+**StockFlow** es un sistema empresarial de gestión de inventario y pedidos, diseñado bajo una arquitectura de microservicios robusta y tolerante a fallos. 
 
-Este repositorio esta estructurado como un **Monorepo**, dividiendo los ecosistemas de backend y frontend para garantizar una escalabilidad limpia y flujos de CI/CD independientes.
+Este repositorio está estructurado como un **Monorepo**, dividiendo los ecosistemas de backend y frontend para garantizar una escalabilidad limpia y flujos de CI/CD independientes.
 
 ---
 
@@ -19,11 +22,13 @@ Este repositorio esta estructurado como un **Monorepo**, dividiendo los ecosiste
 stockflow/
  ├── backend/            # Ecosistema Java (7 Microservicios + Config Repo)
  ├── frontend/           # Ecosistema Node (Aplicacion SPA Angular 20)
- ├── start-all.ps1       # Orquestador local de despliegue
+ ├── .github/workflows/  # Pipeline CI/CD (Integracion Continua)
+ ├── docker-compose.yml  # Orquestador Cloud-Native (Modo Produccion)
+ ├── start-all.ps1       # Orquestador local de despliegue (Modo Dev)
  └── init-databases.sql  # Script de inicializacion de bases de datos
 ```
 
-> **Nota:** Para documentacion detallada a nivel de ecosistema, revisa [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md).
+> **Nota:** Para documentación detallada a nivel de ecosistema, revisa [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md).
 
 ---
 
@@ -32,9 +37,9 @@ stockflow/
 | Servicio | Puerto | Contexto | Responsabilidad |
 |----------|--------|----------|-----------------|
 | **eureka-server** | `:8761` | Infra | Registro y descubrimiento de servicios |
-| **config-server** | `:8888` | Infra | Configuracion centralizada (`/config-repo`) |
-| **api-gateway** | `:8080` | Infra | Enrutamiento, validacion JWT y Circuit Breaker |
-| **product-service** | `:8081` | Core | Catalogo de productos y categorias |
+| **config-server** | `:8888` | Infra | Configuración centralizada (`/config-repo`) |
+| **api-gateway** | `:8080` | Infra | Enrutamiento, validación JWT y Circuit Breaker |
+| **product-service** | `:8081` | Core | Catálogo de productos y categorías |
 | **inventory-service** | `:8082` | Core | Control de stock y movimientos historicos |
 | **order-service** | `:8083` | Core | Transacciones de venta (Validacion via Feign) |
 | **customer-service**| `:8084` | Core | Usuarios, roles y emision de tokens JWT |
@@ -57,10 +62,31 @@ mysql -u root -p < init-databases.sql
 ```
 *(Las tablas se crearan automaticamente mediante Hibernate `ddl-auto: update`).*
 
-### 3. Levantar el ecosistema completo
+### 3. Ejecución Modo Desarrollo (Local)
 Usa el orquestador de PowerShell para levantar los 8 modulos en el orden correcto (Eureka -> Config -> Microservicios -> Gateway -> Angular):
 ```powershell
 .\start-all.ps1
+```
+
+### 4. Ejecución Modo Producción (Docker Cloud-Native)
+El ecosistema está 100% dockerizado usando imágenes *Alpine* pre-compiladas para el backend y *Nginx Multi-stage* para el frontend, evitando crasheos por OOM (Out of Memory).
+1. Compila el backend primero: `cd backend && mvn clean install -DskipTests`
+2. Levanta la infraestructura con Docker Compose:
+```bash
+docker-compose up -d --build
+```
+
+---
+
+## 🧪 QA Engineering (Pruebas Automatizadas)
+
+El microservicio critico de negocio (`order-service`) cuenta con una suite de pruebas unitarias robustas (JUnit 5 + Mockito).
+Se utiliza el patron arquitectonico de *Aislamiento (Mocks)* para validar la capa matematica y las reglas de negocio sin necesidad de arrancar el contexto de Spring completo.
+
+Para auditar el codigo, ejecuta:
+```bash
+cd backend/order-service
+mvn test
 ```
 
 ---
@@ -84,6 +110,7 @@ Usa el orquestador de PowerShell para levantar los 8 modulos en el orden correct
 - **Seguridad:** JSON Web Tokens (JWT) firmados con HMAC-SHA256, BCrypt Password Encoding, CORS Global.
 - **Frontend:** Angular 20 Standalone Components, Reactive Forms, HttpInterceptors, AuthGuards.
 - **Persistencia:** Spring Data JPA, Hibernate Dialect MySQL.
+- **DevOps & QA:** Docker Compose, Nginx, GitHub Actions (CI/CD Pipeline), JUnit 5, Mockito.
 
 ---
 

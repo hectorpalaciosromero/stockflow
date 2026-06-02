@@ -1,16 +1,16 @@
 # StockFlow Frontend (Angular)
 
-Aplicacion de pagina unica (SPA) desarrollada en **Angular 20**, enfocada en rendimiento, modularidad y Clean Architecture mediante *Standalone Components*.
+Aplicación de página única (SPA) desarrollada en **Angular 20**, enfocada en rendimiento, modularidad y Clean Architecture mediante *Standalone Components*.
 
 ## 📂 Arquitectura de Directorios (`/src/app`)
 
 El proyecto abandona los `NgModules` clasicos en favor de componentes independientes, organizados por dominio:
 
 - `/pages`: Componentes de UI enrutables (Login, Dashboard, Inventario, Pedidos). Cada modulo se carga mediante **Lazy Loading** en `app.routes.ts` para optimizar el bundle inicial.
-- `/services`: Clases inyectables (`@Injectable`) responsables de la logica de negocio y peticiones HTTP (`HttpClient`) hacia el API Gateway.
+- `/services`: Clases inyectables (`@Injectable`) responsables de la lógica de negocio y peticiones HTTP (`HttpClient`) hacia el API Gateway.
 - `/models`: Interfaces de TypeScript fuertemente tipadas que reflejan exactamente los DTOs de Java (ej. `Pedido`, `Producto`).
-- `/guards`: Proteccion de rutas del lado del cliente. `auth.guard.ts` bloquea el acceso a `/dashboard` si no existe un JWT valido en memoria.
-- `/interceptors`: `auth.interceptor.ts` automatiza la inyeccion del header `Authorization: Bearer <token>` en todas las llamadas salientes HTTP.
+- `/guards`: Protección de rutas del lado del cliente. `auth.guard.ts` bloquea el acceso a `/dashboard` si no existe un JWT válido en memoria.
+- `/interceptors`: `auth.interceptor.ts` automatiza la inyección del header `Authorization: Bearer <token>` en todas las llamadas salientes HTTP.
 
 ---
 
@@ -21,7 +21,7 @@ El proyecto abandona los `NgModules` clasicos en favor de componentes independie
 - **NPM**: v10.0+ o superior.
 - **Angular CLI**: v17+ (Global)
 
-### Instalacion e Inicio
+### Instalación e Inicio
 1. Instala las dependencias de Node:
    ```bash
    npm install
@@ -30,25 +30,36 @@ El proyecto abandona los `NgModules` clasicos en favor de componentes independie
    ```bash
    npm start
    ```
-   *La aplicacion estara disponible en `http://localhost:4200/` y soportara Hot-Module Replacement (HMR).*
+   *La aplicación estará disponible en `http://localhost:4200/` y soportará Hot-Module Replacement (HMR).*
 
 ---
 
-## ⚙️ Configuracion de Entornos
+## ⚙️ Configuración de Entornos
 
-El frontend se comunica con el Backend a traves del **API Gateway**. La URL base esta centralizada en:
+El frontend se comunica con el Backend a través del **API Gateway**. La URL base está centralizada en:
 - `src/environments/environment.ts` (Desarrollo: `http://localhost:8080`)
-- `src/environments/environment.prod.ts` (Produccion)
+- `src/environments/environment.prod.ts` (Producción)
 
 ---
 
-## 📦 Compilacion (Produccion)
+## 📦 Compilación (Producción)
 
-Para generar la version minificada y lista para despliegue (AOT activado por defecto):
+Para generar la versión minificada y lista para despliegue (AOT activado por defecto):
 ```bash
 npm run build
 ```
-Los archivos finales se generaran en la carpeta `/dist/frontend/browser/`, listos para ser servidos por Nginx, Apache o contenedores S3/Vercel.
+Los archivos finales se generarán en la carpeta `/dist/frontend/browser/`.
+
+---
+
+## 🐳 Dockerización & CI/CD (Modo Producción)
+
+El frontend utiliza una estrategia de Docker **Multi-Stage (Multi-Etapa)** para maximizar la seguridad y el rendimiento:
+1. **Fase Builder:** Un contenedor de Node 22 compila el código TypeScript/Angular.
+2. **Fase WebServer:** Solo los archivos estáticos ya compilados (HTML/CSS/JS) se transfieren a un servidor **NGINX Alpine** ultraligero. Node.js jamás llega a producción.
+3. Se incluye un archivo `nginx.conf` personalizado para manejar el enrutamiento interno de la SPA (Redireccionamiento al `index.html`).
+
+El despliegue local está auditado por **GitHub Actions**, garantizando que cada actualización pase por un `npm run build` automático en los servidores de CI/CD.
 
 ---
 

@@ -1,21 +1,21 @@
 # StockFlow Backend
 
-Este repositorio contiene el ecosistema de microservicios Java encargado de la logica de negocio, seguridad y persistencia de datos de StockFlow.
+Este repositorio contiene el ecosistema de microservicios Java encargado de la lógica de negocio, seguridad y persistencia de datos de StockFlow.
 
 ## 🏗️ Arquitectura de Servicios
 
-El sistema esta construido sobre **Spring Boot 3.2** y orquestado con **Spring Cloud 2023**.
+El sistema está construido sobre **Spring Boot 3.2** y orquestado con **Spring Cloud 2023**.
 
 ### Infraestructura (Spring Cloud)
-- **eureka-server (`:8761`)**: Servidor de descubrimiento. Permite balanceo de carga en el lado del cliente y resolucion dinamica de IPs.
-- **config-server (`:8888`)**: Configuracion centralizada. Expone los archivos `.yml` del directorio `/config-repo` al resto del cluster.
-- **api-gateway (`:8080`)**: Proxy inverso y punto unico de entrada. Implementa validacion de tokens JWT y proteccion contra fallos mediante Circuit Breaker (Resilience4j).
+- **eureka-server (`:8761`)**: Servidor de descubrimiento. Permite balanceo de carga en el lado del cliente y resolución dinámica de IPs.
+- **config-server (`:8888`)**: Configuración centralizada. Expone los archivos `.yml` del directorio `/config-repo` al resto del cluster.
+- **api-gateway (`:8080`)**: Proxy inverso y punto único de entrada. Implementa validación de tokens JWT y protección contra fallos mediante Circuit Breaker (Resilience4j).
 
 ### Core de Negocio
-- **customer-service (`:8084`)**: Gestion de usuarios, roles (ADMIN/USER) y emision de JWT.
-- **product-service (`:8081`)**: Catalogo y categorias.
+- **customer-service (`:8084`)**: Gestión de usuarios, roles (ADMIN/USER) y emisión de JWT.
+- **product-service (`:8081`)**: Catálogo y categorías.
 - **inventory-service (`:8082`)**: Control transaccional de stock.
-- **order-service (`:8083`)**: Orquestador de ventas. Utiliza **OpenFeign** para comunicarse sincronamente con Inventario y Clientes garantizando la integridad de la orden.
+- **order-service (`:8083`)**: Orquestador de ventas. Utiliza **OpenFeign** para comunicarse síncronamente con Inventario y Clientes garantizando la integridad de la orden.
 
 ---
 
@@ -26,23 +26,44 @@ El sistema esta construido sobre **Spring Boot 3.2** y orquestado con **Spring C
 - Maven 3.9+
 - MySQL 8.0+
 
-### Variables de Entorno (Base de Datos)
-Por defecto, los microservicios esperan conectarse a MySQL en `localhost:3306` con las siguientes credenciales (definidas en el Config Server):
+### Variables de Entorno y Configuración Cloud-Native
+Los microservicios usan resolución dinámica de variables (ej. `${DB_HOST:localhost}`). Por defecto, esperan conectarse a MySQL localmente, pero en modo Docker detectan la red virtual de contenedores sin modificar el código fuente.
+Credenciales por defecto:
 - **User:** `root`
 - **Password:** `hectorpalacios`
 
-### Compilacion Global
-Para compilar los 7 modulos simultaneamente desde la raiz del directorio `/backend`:
+### Compilación Global
+Para compilar los 7 módulos simultáneamente desde la raíz del directorio `/backend`:
 ```bash
 mvn clean install -DskipTests
 ```
 
-### Ejecucion Individual
-Si estas desarrollando un feature especifico y solo necesitas levantar un servicio (ej. `product-service`):
+### Ejecución Individual
+Si estás desarrollando un feature específico y solo necesitas levantar un servicio (ej. `product-service`):
 ```bash
 mvn spring-boot:run -pl product-service
 ```
-*(Nota: Asegurate de que `eureka-server` y `config-server` esten corriendo primero).*
+*(Nota: Asegúrate de que `eureka-server` y `config-server` estén corriendo primero).*
+
+---
+
+## 🐳 Dockerización & CI/CD
+
+Cada microservicio contiene su propio `Dockerfile` optimizado. 
+Se emplea la imagen `eclipse-temurin:21-jre-alpine` para garantizar despliegues extremadamente ligeros y seguros.
+
+El código fuente está validado por un Pipeline de **GitHub Actions** que ejecuta `mvn clean compile` en cada Push a la rama principal.
+
+---
+
+## 🧪 Pruebas Unitarias (QA)
+
+El core lógico (`order-service`) está resguardado por una suite de pruebas aisladas usando **JUnit 5 y Mockito**.
+Para ejecutar los reportes de calidad:
+```bash
+cd order-service
+mvn test
+```
 
 ---
 
