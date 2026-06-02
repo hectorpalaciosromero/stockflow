@@ -15,3 +15,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
+
+springdoc:
+  api-docs:
+    path: /api/inventario/v3/api-docs

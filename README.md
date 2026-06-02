@@ -91,6 +91,18 @@ mvn test
 
 ---
 
+## 📚 Documentación de APIs (Swagger Centralizado)
+
+El ecosistema cuenta con un **API Gateway** configurado como "Centro de Mando" para la documentación. Utilizando Springdoc OpenAPI, el Gateway absorbe y agrupa los contratos JSON de los 4 microservicios core en una sola interfaz interactiva.
+
+Para acceder a la documentación:
+👉 **`http://localhost:8080/swagger-ui.html`**
+
+> [!NOTE]
+> **Nota sobre Swagger en Producción:** Swagger UI está habilitado intencionalmente para fines de demostración (portafolio). Los endpoints de negocio reales mantienen su seguridad intacta mediante JWT. En un entorno de producción real, Swagger se apaga vía `springdoc.api-docs.enabled=false` o se oculta detrás de una VPN.
+
+---
+
 ## 🔐 Credenciales y Accesos por Defecto
 
 ### Panel de Control Eureka

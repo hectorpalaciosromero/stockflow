@@ -11,6 +11,18 @@ spring:
           enabled: true
           lower-case-service-id: true
 
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Product Service API
+        url: /api/productos/v3/api-docs
+      - name: Inventory Service API
+        url: /api/inventario/v3/api-docs
+      - name: Order Service API
+        url: /api/pedidos/v3/api-docs
+      - name: Customer Service API
+        url: /api/clientes/v3/api-docs
+
       routes:
         - id: product-service
           uri: lb://product-service

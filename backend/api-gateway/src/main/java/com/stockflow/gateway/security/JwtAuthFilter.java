@@ -77,6 +77,9 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     }
 
     private boolean isPublicPath(String path) {
+        if (path.contains("/v3/api-docs") || path.contains("/swagger-ui") || path.contains("/webjars")) {
+            return true;
+        }
         return publicPaths.stream().anyMatch(path::startsWith);
     }
 
