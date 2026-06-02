@@ -20,8 +20,8 @@ springdoc:
         url: /api/inventario/v3/api-docs
       - name: Order Service API
         url: /api/pedidos/v3/api-docs
-      - name: Customer Service API
-        url: /api/clientes/v3/api-docs
+      - name: User Service API
+        url: /api/usuarios/v3/api-docs
       - name: Notification Service API
         url: /api/notificaciones/v3/api-docs
 
@@ -56,14 +56,14 @@ springdoc:
                 name: order-cb
                 fallbackUri: forward:/fallback/generic
 
-        - id: customer-service
-          uri: lb://customer-service
+        - id: user-service
+          uri: lb://user-service
           predicates:
-            - Path=/api/clientes/**,/api/auth/**
+            - Path=/api/usuarios/**,/api/auth/**
           filters:
             - name: CircuitBreaker
               args:
-                name: customer-cb
+                name: user-cb
                 fallbackUri: forward:/fallback/generic
 
         - id: notification-service
@@ -124,7 +124,7 @@ resilience4j:
         base-config: default
       order-cb:
         base-config: default
-      customer-cb:
+      user-cb:
         base-config: default
   timelimiter:
     configs:

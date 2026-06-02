@@ -1,6 +1,6 @@
 package com.stockflow.orderservice.service;
 
-import com.stockflow.orderservice.client.CustomerClient;
+import com.stockflow.orderservice.client.UserClient;
 import com.stockflow.orderservice.client.InventoryClient;
 import com.stockflow.orderservice.client.ProductClient;
 import com.stockflow.orderservice.dto.*;
@@ -30,7 +30,7 @@ public class OrderServiceTest {
     private PedidoRepository pedidoRepository;
 
     @Mock
-    private CustomerClient customerClient;
+    private UserClient UserClient;
 
     @Mock
     private ProductClient productClient;
@@ -77,7 +77,7 @@ public class OrderServiceTest {
         StockResponse stockMock = new StockResponse();
         stockMock.setCantidadDisponible(10);
 
-        when(customerClient.getCliente(anyLong())).thenReturn(clienteMock);
+        when(UserClient.getCliente(anyLong())).thenReturn(clienteMock);
         when(productClient.getProducto(anyLong())).thenReturn(productoMock);
         when(inventoryClient.getStock(anyLong())).thenReturn(stockMock);
 
@@ -100,7 +100,7 @@ public class OrderServiceTest {
         assertEquals(new BigDecimal("3000.00"), response.getTotal());
 
 
-        verify(customerClient, times(1)).getCliente(1L);
+        verify(UserClient, times(1)).getCliente(1L);
         verify(productClient, times(1)).getProducto(101L);
         verify(inventoryClient, times(1)).getStock(101L);
         verify(rabbitTemplate, times(1)).convertAndSend(eq("stockflow.exchange"), eq("order.created.routing.key"), any(OrderCreatedEvent.class));
@@ -121,7 +121,7 @@ public class OrderServiceTest {
         StockResponse stockMock = new StockResponse();
         stockMock.setCantidadDisponible(1);
 
-        when(customerClient.getCliente(anyLong())).thenReturn(clienteMock);
+        when(UserClient.getCliente(anyLong())).thenReturn(clienteMock);
         when(productClient.getProducto(anyLong())).thenReturn(productoMock);
         when(inventoryClient.getStock(anyLong())).thenReturn(stockMock);
 

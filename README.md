@@ -43,7 +43,7 @@ stockflow/
 | **product-service** | `:8081` | Core | Catálogo de productos y categorías |
 | **inventory-service** | `:8082` | Core | Control de stock (Consumidor RabbitMQ) |
 | **order-service** | `:8083` | Core | Transacciones de venta (Productor RabbitMQ) |
-| **customer-service**| `:8084` | Core | Usuarios, roles y emisión de tokens JWT |
+| **user-service**| `:8084` | Core | Usuarios, roles y emisión de tokens JWT |
 | **notification-service**| `-` | Core | Notificaciones asíncronas (Consumidor RabbitMQ) |
 | **frontend** | `:4200` | UI | Interfaz de usuario (Angular) |
 

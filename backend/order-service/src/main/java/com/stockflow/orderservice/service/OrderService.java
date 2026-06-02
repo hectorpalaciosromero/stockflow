@@ -1,6 +1,6 @@
 package com.stockflow.orderservice.service;
 
-import com.stockflow.orderservice.client.CustomerClient;
+import com.stockflow.orderservice.client.UserClient;
 import com.stockflow.orderservice.client.InventoryClient;
 import com.stockflow.orderservice.client.ProductClient;
 import com.stockflow.orderservice.dto.*;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class OrderService {
 
     private final PedidoRepository pedidoRepository;
-    private final CustomerClient customerClient;
+    private final UserClient UserClient;
     private final ProductClient productClient;
     private final InventoryClient inventoryClient;
     private final AmqpTemplate rabbitTemplate;
@@ -45,7 +45,7 @@ public class OrderService {
 
         ClienteResponse cliente;
         try {
-            cliente = customerClient.getCliente(request.getClienteId());
+            cliente = UserClient.getCliente(request.getClienteId());
             log.info("Cliente validado: {} {}", cliente.getNombre(), cliente.getApellido());
         } catch (Exception e) {
             throw new RuntimeException("No se pudo validar el cliente con ID: " + request.getClienteId()

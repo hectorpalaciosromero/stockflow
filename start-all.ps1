@@ -15,7 +15,7 @@ Start-Sleep -Seconds 10
 Write-Host 'Starting Microservices...'
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl product-service' -WindowStyle Normal
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl inventory-service' -WindowStyle Normal
-Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl customer-service' -WindowStyle Normal
+Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl user-service' -WindowStyle Normal
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl order-service' -WindowStyle Normal
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn spring-boot:run -f backend\pom.xml -pl notification-service' -WindowStyle Normal
 Start-Sleep -Seconds 15

@@ -117,10 +117,10 @@ services:
     networks:
       - stockflow-net
 
-  customer-service:
+  user-service:
     build:
-      context: ./backend/customer-service
-    container_name: stockflow-customer
+      context: ./backend/user-service
+    container_name: stockflow-user
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
       - DB_HOST=mysql-db
