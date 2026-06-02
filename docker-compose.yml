@@ -1,0 +1,148 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: stockflow-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: hectorpalacios
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - stockflow-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eureka-server:
+    build:
+      context: ./backend/eureka-server
+    container_name: stockflow-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_HOST=eureka-server
+    networks:
+      - stockflow-net
+
+  config-server:
+    build:
+      context: ./backend/config-server
+    container_name: stockflow-config
+    ports:
+      - "8888:8888"
+    environment:
+      - EUREKA_HOST=eureka-server
+    depends_on:
+      - eureka-server
+    networks:
+      - stockflow-net
+
+  product-service:
+    build:
+      context: ./backend/product-service
+    container_name: stockflow-product
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - DB_HOST=mysql-db
+      - EUREKA_HOST=eureka-server
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    networks:
+      - stockflow-net
+
+  inventory-service:
+    build:
+      context: ./backend/inventory-service
+    container_name: stockflow-inventory
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - DB_HOST=mysql-db
+      - EUREKA_HOST=eureka-server
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    networks:
+      - stockflow-net
+
+  order-service:
+    build:
+      context: ./backend/order-service
+    container_name: stockflow-order
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - DB_HOST=mysql-db
+      - EUREKA_HOST=eureka-server
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    networks:
+      - stockflow-net
+
+  customer-service:
+    build:
+      context: ./backend/customer-service
+    container_name: stockflow-customer
+    environment:
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+      - DB_HOST=mysql-db
+      - EUREKA_HOST=eureka-server
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    networks:
+      - stockflow-net
+
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+    container_name: stockflow-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_HOST=eureka-server
+    depends_on:
+      - eureka-server
+    networks:
+      - stockflow-net
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: stockflow-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - stockflow-net
+
+networks:
+  stockflow-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
