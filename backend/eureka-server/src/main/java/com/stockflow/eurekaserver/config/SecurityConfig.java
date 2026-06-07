@@ -13,12 +13,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Desactivar CSRF para permitir que los clientes Eureka se registren
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/eureka/**")
             )
             .authorizeHttpRequests(auth -> auth
-                // Permitir acceso al dashboard de Eureka y endpoints de registro
                 .requestMatchers("/eureka/**").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
                 .anyRequest().authenticated()

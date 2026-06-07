@@ -2,6 +2,7 @@ package com.stockflow.inventoryservice.service;
 
 import com.stockflow.inventoryservice.dto.StockInicializarRequest;
 import com.stockflow.inventoryservice.dto.StockRequest;
+import com.stockflow.inventoryservice.dto.MovimientoStockResponse;
 import com.stockflow.inventoryservice.dto.StockResponse;
 import com.stockflow.inventoryservice.exception.InsufficientStockException;
 import com.stockflow.inventoryservice.exception.ResourceNotFoundException;
@@ -105,8 +106,11 @@ public class InventoryService {
                 .collect(Collectors.toList());
     }
 
-    public List<MovimientoStock> obtenerMovimientos(Long productoId) {
-        return movimientoRepository.findByProductoIdOrderByFechaDesc(productoId);
+    public List<MovimientoStockResponse> obtenerMovimientos(Long productoId) {
+        return movimientoRepository.findByProductoIdOrderByFechaDesc(productoId)
+                .stream()
+                .map(this::toMovimientoResponse)
+                .collect(Collectors.toList());
     }
 
     private void registrarMovimiento(Long productoId, TipoMovimiento tipo, Integer cantidad, String motivo) {
@@ -128,6 +132,17 @@ public class InventoryService {
                 .stockMinimo(stock.getStockMinimo())
                 .ubicacionAlmacen(stock.getUbicacionAlmacen())
                 .stockBajo(stock.getCantidadDisponible() <= stock.getStockMinimo())
+                .build();
+    }
+
+    private MovimientoStockResponse toMovimientoResponse(MovimientoStock movimiento) {
+        return MovimientoStockResponse.builder()
+                .id(movimiento.getId())
+                .productoId(movimiento.getProductoId())
+                .tipoMovimiento(movimiento.getTipoMovimiento().name())
+                .cantidad(movimiento.getCantidad())
+                .motivo(movimiento.getMotivo())
+                .fecha(movimiento.getFecha())
                 .build();
     }
 }

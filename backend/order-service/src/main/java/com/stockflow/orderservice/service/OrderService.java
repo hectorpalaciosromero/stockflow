@@ -4,6 +4,7 @@ import com.stockflow.orderservice.client.UserClient;
 import com.stockflow.orderservice.client.InventoryClient;
 import com.stockflow.orderservice.client.ProductClient;
 import com.stockflow.orderservice.dto.*;
+import com.stockflow.orderservice.exception.ResourceNotFoundException;
 import com.stockflow.orderservice.model.DetallePedido;
 import com.stockflow.orderservice.model.Pedido;
 import com.stockflow.orderservice.model.enums.EstadoPedido;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
 public class OrderService {
 
     private final PedidoRepository pedidoRepository;
-    private final UserClient UserClient;
+    private final UserClient userClient;
     private final ProductClient productClient;
     private final InventoryClient inventoryClient;
     private final AmqpTemplate rabbitTemplate;
@@ -45,10 +46,10 @@ public class OrderService {
 
         ClienteResponse cliente;
         try {
-            cliente = UserClient.getCliente(request.getClienteId());
+            cliente = userClient.getCliente(request.getClienteId());
             log.info("Cliente validado: {} {}", cliente.getNombre(), cliente.getApellido());
         } catch (Exception e) {
-            throw new RuntimeException("No se pudo validar el cliente con ID: " + request.getClienteId()
+            throw new ResourceNotFoundException("No se pudo validar el cliente con ID: " + request.getClienteId()
                     + ". Verifique que el cliente exista.");
         }
 
@@ -60,18 +61,18 @@ public class OrderService {
             try {
                 producto = productClient.getProducto(item.getProductoId());
             } catch (Exception e) {
-                throw new RuntimeException("No se encontró el producto con ID: " + item.getProductoId());
+                throw new ResourceNotFoundException("No se encontró el producto con ID: " + item.getProductoId());
             }
 
             StockResponse stock;
             try {
                 stock = inventoryClient.getStock(item.getProductoId());
             } catch (Exception e) {
-                throw new RuntimeException("No se pudo verificar el stock del producto: " + producto.getNombre());
+                throw new ResourceNotFoundException("No se pudo verificar el stock del producto: " + producto.getNombre());
             }
 
             if (stock.getCantidadDisponible() < item.getCantidad()) {
-                throw new RuntimeException("Stock insuficiente para '" + producto.getNombre()
+                throw new IllegalArgumentException("Stock insuficiente para '" + producto.getNombre()
                         + "'. Disponible: " + stock.getCantidadDisponible()
                         + ", Solicitado: " + item.getCantidad());
             }
@@ -141,7 +142,7 @@ public class OrderService {
 
     public PedidoResponse obtenerPorId(Long id) {
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + id));
         return toResponse(pedido);
     }
 
@@ -162,7 +163,7 @@ public class OrderService {
     @Transactional
     public PedidoResponse cambiarEstado(Long id, CambioEstadoRequest request) {
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + id));
 
         log.info("Cambiando estado del pedido {} de {} a {}",
                 pedido.getNumeroPedido(), pedido.getEstado(), request.getNuevoEstado());
@@ -176,14 +177,14 @@ public class OrderService {
     @Transactional
     public PedidoResponse cancelarPedido(Long id) {
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con ID: " + id));
 
         if (pedido.getEstado() == EstadoPedido.CANCELADO) {
-            throw new RuntimeException("El pedido ya está cancelado");
+            throw new IllegalArgumentException("El pedido ya está cancelado");
         }
 
         if (pedido.getEstado() == EstadoPedido.ENTREGADO) {
-            throw new RuntimeException("No se puede cancelar un pedido ya entregado");
+            throw new IllegalArgumentException("No se puede cancelar un pedido ya entregado");
         }
 
         pedido.setEstado(EstadoPedido.CANCELADO);
@@ -196,7 +197,7 @@ public class OrderService {
     @Transactional
     public PedidoResponse cambiarEstadoPorNumero(String numeroPedido, CambioEstadoRequest request) {
         Pedido pedido = pedidoRepository.findByNumeroPedido(numeroPedido)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado con Numero: " + numeroPedido));
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado con Numero: " + numeroPedido));
 
         log.info("Cambiando estado del pedido {} de {} a {}",
                 pedido.getNumeroPedido(), pedido.getEstado(), request.getNuevoEstado());
@@ -207,9 +208,11 @@ public class OrderService {
         return toResponse(pedido);
     }
 
+    private static final java.security.SecureRandom SECURE_RANDOM = new java.security.SecureRandom();
+
     private String generarNumeroPedido() {
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-        int random = (int) (Math.random() * 1000);
+        int random = SECURE_RANDOM.nextInt(1000);
         return "PED-" + timestamp + "-" + String.format("%03d", random);
     }
 

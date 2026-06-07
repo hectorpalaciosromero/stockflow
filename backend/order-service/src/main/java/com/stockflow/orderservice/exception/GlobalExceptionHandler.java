@@ -13,13 +13,14 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex) {
-        Map<String, Object> error = new HashMap<>();
-        error.put("timestamp", LocalDateTime.now().toString());
-        error.put("status", HttpStatus.BAD_REQUEST.value());
-        error.put("mensaje", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -36,11 +37,20 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(feign.FeignException.class)
     public ResponseEntity<Map<String, Object>> handleFeign(feign.FeignException ex) {
+        int status = ex.status() > 0 ? ex.status() : 503;
+        return buildResponse(HttpStatus.valueOf(status), "Error de comunicación con servicio externo: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex) {
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+    }
+
+    private ResponseEntity<Map<String, Object>> buildResponse(HttpStatus status, String mensaje) {
         Map<String, Object> error = new HashMap<>();
         error.put("timestamp", LocalDateTime.now().toString());
-        error.put("status", ex.status());
-        error.put("error", "Error de comunicación con servicio externo");
-        error.put("mensaje", ex.getMessage());
-        return ResponseEntity.status(ex.status() > 0 ? ex.status() : 500).body(error);
+        error.put("status", status.value());
+        error.put("mensaje", mensaje);
+        return ResponseEntity.status(status).body(error);
     }
 }

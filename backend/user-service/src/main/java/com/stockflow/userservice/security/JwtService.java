@@ -18,9 +18,8 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.expiration:86400000}")
-    private long expirationMs; // 24 horas por defecto
-
+    @Value("${jwt.expiration:24h}")
+    private java.time.Duration expiration;
     public String generateToken(String email, String nombre, String rol) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("nombre", nombre);
@@ -30,7 +29,7 @@ public class JwtService {
                 .claims(claims)
                 .subject(email)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationMs))
+                .expiration(new Date(System.currentTimeMillis() + expiration.toMillis()))
                 .signWith(getSigningKey())
                 .compact();
     }

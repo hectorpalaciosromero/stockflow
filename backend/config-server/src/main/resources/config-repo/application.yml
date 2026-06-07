@@ -1,7 +1,7 @@
 eureka:
   client:
     service-url:
-      defaultZone: http://admin:admin123@${EUREKA_HOST:localhost}:8761/eureka/
+      defaultZone: http://${EUREKA_USER}:${EUREKA_PASS}@${EUREKA_HOST:localhost}:8761/eureka/
   instance:
     prefer-ip-address: true
 
@@ -23,5 +23,5 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: 5672
-    username: guest
-    password: guest
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASS}

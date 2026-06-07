@@ -37,6 +37,9 @@ build/
 .DS_Store
 Thumbs.db
 
+# Secrets
+.env
+
 # Maven
 *.jar
 *.war
@@ -45,3 +48,8 @@ Thumbs.db
 
 
 hs_err_pid*.log
+
+# Frontend
+node_modules/
+dist/
+.angular/

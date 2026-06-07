@@ -4,18 +4,31 @@ server:
 spring:
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:3306/db_users?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
-    username: root
-    password: hectorpalacios
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
-        format_sql: true
+        format_sql: false
 
 springdoc:
   api-docs:
     path: /api/usuarios/v3/api-docs
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 24h
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  jpa:
+    hibernate:
+      ddl-auto: update

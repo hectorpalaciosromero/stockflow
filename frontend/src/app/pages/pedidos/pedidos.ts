@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PedidoService } from '../../services/pedido.service';
+import { UiUtilsService } from '../../services/ui-utils.service';
 import { PedidoResponse } from '../../models/models';
 
 @Component({
@@ -113,7 +114,7 @@ export class Pedidos implements OnInit {
     'EN_PREPARACION': 'DESPACHADO', 'DESPACHADO': 'ENTREGADO'
   };
 
-  constructor(private pedidoService: PedidoService) {}
+  constructor(private pedidoService: PedidoService, private uiUtils: UiUtilsService) {}
   ngOnInit() { this.cargar(); }
   cargar() { this.pedidoService.listar().subscribe(data => { this.pedidos = data.reverse(); this.filtrar(); }); }
   filtrar() { this.pedidosFiltrados = this.filtroEstado ? this.pedidos.filter(p => p.estado === this.filtroEstado) : this.pedidos; }
@@ -140,11 +141,7 @@ export class Pedidos implements OnInit {
   }
 
   getEstadoClass(estado: string): string {
-    const map: Record<string, string> = {
-      'CREADO': 'badge--primary', 'CONFIRMADO': 'badge--accent', 'EN_PREPARACION': 'badge--warning',
-      'DESPACHADO': 'badge--success', 'ENTREGADO': 'badge--success', 'CANCELADO': 'badge--danger'
-    };
-    return map[estado] || 'badge--muted';
+    return this.uiUtils.getEstadoClass(estado);
   }
 
   mostrarMensaje(msg: string, tipo: string) { this.mensaje = msg; this.tipoMensaje = tipo; setTimeout(() => this.mensaje = '', 3000); }

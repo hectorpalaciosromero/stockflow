@@ -15,8 +15,11 @@ public class RabbitMQConfig {
     @Value("${stockflow.rabbitmq.exchange}")
     private String exchange;
 
-    @Value("${stockflow.rabbitmq.queue.order}")
-    private String orderQueue;
+    @Value("${stockflow.rabbitmq.queue.stock-reserved}")
+    private String stockReservedQueue;
+
+    @Value("${stockflow.rabbitmq.queue.stock-failed}")
+    private String stockFailedQueue;
 
     @Value("${stockflow.rabbitmq.routing.stock-reserved}")
     private String stockReservedRoutingKey;
@@ -25,8 +28,13 @@ public class RabbitMQConfig {
     private String stockFailedRoutingKey;
 
     @Bean
-    public Queue orderQueue() {
-        return new Queue(orderQueue, true);
+    public Queue stockReservedQueue() {
+        return new Queue(stockReservedQueue, true);
+    }
+
+    @Bean
+    public Queue stockFailedQueue() {
+        return new Queue(stockFailedQueue, true);
     }
 
     @Bean
@@ -35,13 +43,13 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Binding bindingStockReserved(Queue orderQueue, TopicExchange exchange) {
-        return BindingBuilder.bind(orderQueue).to(exchange).with(stockReservedRoutingKey);
+    public Binding bindingStockReserved(TopicExchange exchange) {
+        return BindingBuilder.bind(stockReservedQueue()).to(exchange).with(stockReservedRoutingKey);
     }
 
     @Bean
-    public Binding bindingStockFailed(Queue orderQueue, TopicExchange exchange) {
-        return BindingBuilder.bind(orderQueue).to(exchange).with(stockFailedRoutingKey);
+    public Binding bindingStockFailed(TopicExchange exchange) {
+        return BindingBuilder.bind(stockFailedQueue()).to(exchange).with(stockFailedRoutingKey);
     }
 
     @Bean

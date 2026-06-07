@@ -3,6 +3,7 @@ package com.stockflow.userservice.controller;
 import com.stockflow.userservice.dto.AuthResponse;
 import com.stockflow.userservice.dto.LoginRequest;
 import com.stockflow.userservice.dto.RegisterRequest;
+import com.stockflow.userservice.exception.InvalidCredentialsException;
 import com.stockflow.userservice.model.Usuario;
 import com.stockflow.userservice.model.enums.Rol;
 import com.stockflow.userservice.repository.UsuarioRepository;
@@ -26,14 +27,14 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Credenciales inválidas"));
+                .orElseThrow(() -> new InvalidCredentialsException("Credenciales inválidas"));
 
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
-            throw new RuntimeException("Credenciales inválidas");
+            throw new InvalidCredentialsException("Credenciales inválidas");
         }
 
         if (!usuario.getActivo()) {
-            throw new RuntimeException("Usuario desactivado");
+            throw new InvalidCredentialsException("Usuario desactivado");
         }
 
         String token = jwtService.generateToken(
@@ -42,14 +43,7 @@ public class AuthController {
                 usuario.getRol().name()
         );
 
-        AuthResponse response = AuthResponse.builder()
-                .token(token)
-                .nombre(usuario.getNombre())
-                .email(usuario.getEmail())
-                .rol(usuario.getRol().name())
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(buildAuthResponse(usuario, token));
     }
 
     @PostMapping("/register")
@@ -74,13 +68,15 @@ public class AuthController {
                 usuario.getRol().name()
         );
 
-        AuthResponse response = AuthResponse.builder()
+        return ResponseEntity.status(HttpStatus.CREATED).body(buildAuthResponse(usuario, token));
+    }
+
+    private AuthResponse buildAuthResponse(Usuario usuario, String token) {
+        return AuthResponse.builder()
                 .token(token)
                 .nombre(usuario.getNombre())
                 .email(usuario.getEmail())
                 .rol(usuario.getRol().name())
                 .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

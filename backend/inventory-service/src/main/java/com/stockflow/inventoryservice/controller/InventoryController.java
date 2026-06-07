@@ -3,7 +3,7 @@ package com.stockflow.inventoryservice.controller;
 import com.stockflow.inventoryservice.dto.StockInicializarRequest;
 import com.stockflow.inventoryservice.dto.StockRequest;
 import com.stockflow.inventoryservice.dto.StockResponse;
-import com.stockflow.inventoryservice.model.MovimientoStock;
+import com.stockflow.inventoryservice.dto.MovimientoStockResponse;
 import com.stockflow.inventoryservice.service.InventoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +51,7 @@ public class InventoryController {
     }
 
     @GetMapping("/movimientos/{productoId}")
-    public ResponseEntity<List<MovimientoStock>> movimientos(@PathVariable Long productoId) {
+    public ResponseEntity<List<MovimientoStockResponse>> movimientos(@PathVariable Long productoId) {
         return ResponseEntity.ok(inventoryService.obtenerMovimientos(productoId));
     }
 }

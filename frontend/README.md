@@ -63,7 +63,7 @@ El despliegue local está auditado por **GitHub Actions**, garantizando que cada
 
 ---
 
-## 👨‍💻 Autor
+## 📫 Contacto
 
 **Héctor Palacios Romero**  
 *Software Engineer · Full-Stack Developer*

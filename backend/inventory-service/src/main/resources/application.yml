@@ -3,19 +3,6 @@ spring:
     name: inventory-service
   config:
     import: optional:configserver:http://localhost:8888
-  datasource:
-    url: jdbc:mysql://localhost:3306/db_inventory?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
-        format_sql: true
 
 server:
   port: 8082
@@ -23,6 +10,6 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: http://admin:admin123@localhost:8761/eureka/
+      defaultZone: http://${EUREKA_USER}:${EUREKA_PASS}@${EUREKA_HOST:localhost}:8761/eureka/
   instance:
     prefer-ip-address: true

@@ -15,9 +15,28 @@ public class RabbitMQConfig {
     @Value("${stockflow.rabbitmq.exchange}")
     private String exchange;
 
+    @Value("${stockflow.rabbitmq.queue.inventory}")
+    private String inventoryQueue;
+
+    @Value("${stockflow.rabbitmq.routing.stock-reserved}")
+    private String stockReservedRoutingKey;
+
+    @Value("${stockflow.rabbitmq.routing.stock-failed}")
+    private String stockFailedRoutingKey;
+
+    @Bean
+    public Queue inventoryQueue() {
+        return new Queue(inventoryQueue, true);
+    }
+
     @Bean
     public TopicExchange exchange() {
         return new TopicExchange(exchange);
+    }
+
+    @Bean
+    public Binding bindingInventory(TopicExchange exchange) {
+        return BindingBuilder.bind(inventoryQueue()).to(exchange).with("order.created.routing.key");
     }
 
     @Bean

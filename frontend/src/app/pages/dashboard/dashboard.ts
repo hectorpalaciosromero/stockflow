@@ -5,6 +5,8 @@ import { ProductoService } from '../../services/producto.service';
 import { ClienteService } from '../../services/cliente.service';
 import { InventarioService } from '../../services/inventario.service';
 import { PedidoService } from '../../services/pedido.service';
+import { PedidoResponse, StockResponse } from '../../models/models';
+import { UiUtilsService } from '../../services/ui-utils.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -118,14 +120,15 @@ export class Dashboard implements OnInit {
   totalClientes = 0;
   totalPedidos = 0;
   totalStockBajo = 0;
-  ultimosPedidos: any[] = [];
-  stockBajoList: any[] = [];
+  ultimosPedidos: PedidoResponse[] = [];
+  stockBajoList: StockResponse[] = [];
 
   constructor(
     private productoService: ProductoService,
     private clienteService: ClienteService,
     private pedidoService: PedidoService,
-    private inventarioService: InventarioService
+    private inventarioService: InventarioService,
+    private uiUtils: UiUtilsService
   ) {}
 
   ngOnInit() {
@@ -142,11 +145,6 @@ export class Dashboard implements OnInit {
   }
 
   getEstadoClass(estado: string): string {
-    const map: Record<string, string> = {
-      'CREADO': 'badge--primary', 'CONFIRMADO': 'badge--accent',
-      'EN_PREPARACION': 'badge--warning', 'DESPACHADO': 'badge--success',
-      'ENTREGADO': 'badge--success', 'CANCELADO': 'badge--danger'
-    };
-    return map[estado] || 'badge--muted';
+    return this.uiUtils.getEstadoClass(estado);
   }
 }

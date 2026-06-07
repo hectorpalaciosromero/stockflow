@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-backend:
-    name: Build Backend (Java 21)
+    name: Build & Test Backend (Java 21)
     runs-on: ubuntu-latest
 
     defaults:
@@ -28,6 +28,9 @@ jobs:
 
     - name: Compile Backend Modules
       run: mvn clean compile -B
+
+    - name: Run Unit Tests
+      run: mvn test -B
 
 
   build-frontend:

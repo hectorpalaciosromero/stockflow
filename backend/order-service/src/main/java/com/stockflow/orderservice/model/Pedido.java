@@ -21,7 +21,7 @@ public class Pedido {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "numero_pedido", nullable = false, unique = true, length = 20)
+    @Column(name = "numero_pedido", nullable = false, unique = true, length = 30)
     private String numeroPedido;
 
     @Column(name = "cliente_id", nullable = false)

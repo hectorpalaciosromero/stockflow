@@ -11,20 +11,6 @@ spring:
           enabled: true
           lower-case-service-id: true
 
-springdoc:
-  swagger-ui:
-    urls:
-      - name: Product Service API
-        url: /api/productos/v3/api-docs
-      - name: Inventory Service API
-        url: /api/inventario/v3/api-docs
-      - name: Order Service API
-        url: /api/pedidos/v3/api-docs
-      - name: User Service API
-        url: /api/usuarios/v3/api-docs
-      - name: Notification Service API
-        url: /api/notificaciones/v3/api-docs
-
       routes:
         - id: product-service
           uri: lb://product-service
@@ -79,7 +65,7 @@ springdoc:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOrigins: "*"
+            allowedOrigins: ${CORS_ORIGINS:http://localhost:4200}
             allowedMethods:
               - GET
               - POST
@@ -100,10 +86,24 @@ springdoc:
               maxBackoff: 500ms
               factor: 2
 
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Product Service API
+        url: /api/productos/v3/api-docs
+      - name: Inventory Service API
+        url: /api/inventario/v3/api-docs
+      - name: Order Service API
+        url: /api/pedidos/v3/api-docs
+      - name: User Service API
+        url: /api/usuarios/v3/api-docs
+      - name: Notification Service API
+        url: /api/notificaciones/v3/api-docs
+
 eureka:
   client:
     service-url:
-      defaultZone: http://admin:admin123@${EUREKA_HOST:localhost}:8761/eureka/
+      defaultZone: http://${EUREKA_USER}:${EUREKA_PASS}@${EUREKA_HOST:localhost}:8761/eureka/
   instance:
     prefer-ip-address: true
     instance-id: ${spring.application.name}:${server.port}
@@ -148,4 +148,4 @@ logging:
     io.github.resilience4j: DEBUG
 
 jwt:
-  secret: bXlTdXBlclNlY3JldEtleUZvckpXVEF1dGhlbnRpY2F0aW9uMjAyNg==
+  secret: ${JWT_SECRET}

@@ -11,6 +11,7 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
@@ -29,18 +30,12 @@ public class InventoryEventListener {
     @Value("${stockflow.rabbitmq.routing.stock-failed}")
     private String stockFailedRoutingKey;
 
-    @RabbitListener(queues = "stockflow.order.queue")
+    @RabbitListener(queues = "${stockflow.rabbitmq.queue.inventory}")
+    @Transactional
     public void consumeOrderCreatedEvent(OrderCreatedEvent event) {
         log.info("Evento OrderCreatedEvent recibido para pedido: {}", event.getNumeroPedido());
 
         try {
-            for (OrderCreatedEvent.DetalleEvent detalle : event.getDetalles()) {
-                var stock = inventoryService.obtenerPorProductoId(detalle.getProductoId());
-                if (stock.getCantidadDisponible() < detalle.getCantidad()) {
-                    throw new RuntimeException("Stock insuficiente para producto ID: " + detalle.getProductoId());
-                }
-            }
-
             for (OrderCreatedEvent.DetalleEvent detalle : event.getDetalles()) {
                 StockRequest request = new StockRequest();
                 request.setProductoId(detalle.getProductoId());

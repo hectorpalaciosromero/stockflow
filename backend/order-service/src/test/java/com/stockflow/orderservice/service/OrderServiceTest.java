@@ -30,7 +30,7 @@ public class OrderServiceTest {
     private PedidoRepository pedidoRepository;
 
     @Mock
-    private UserClient UserClient;
+    private UserClient userClient;
 
     @Mock
     private ProductClient productClient;
@@ -77,7 +77,7 @@ public class OrderServiceTest {
         StockResponse stockMock = new StockResponse();
         stockMock.setCantidadDisponible(10);
 
-        when(UserClient.getCliente(anyLong())).thenReturn(clienteMock);
+        when(userClient.getCliente(anyLong())).thenReturn(clienteMock);
         when(productClient.getProducto(anyLong())).thenReturn(productoMock);
         when(inventoryClient.getStock(anyLong())).thenReturn(stockMock);
 
@@ -100,7 +100,7 @@ public class OrderServiceTest {
         assertEquals(new BigDecimal("3000.00"), response.getTotal());
 
 
-        verify(UserClient, times(1)).getCliente(1L);
+        verify(userClient, times(1)).getCliente(1L);
         verify(productClient, times(1)).getProducto(101L);
         verify(inventoryClient, times(1)).getStock(101L);
         verify(rabbitTemplate, times(1)).convertAndSend(eq("stockflow.exchange"), eq("order.created.routing.key"), any(OrderCreatedEvent.class));
@@ -121,12 +121,12 @@ public class OrderServiceTest {
         StockResponse stockMock = new StockResponse();
         stockMock.setCantidadDisponible(1);
 
-        when(UserClient.getCliente(anyLong())).thenReturn(clienteMock);
+        when(userClient.getCliente(anyLong())).thenReturn(clienteMock);
         when(productClient.getProducto(anyLong())).thenReturn(productoMock);
         when(inventoryClient.getStock(anyLong())).thenReturn(stockMock);
 
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             orderService.crearPedido(pedidoRequest);
         });
 

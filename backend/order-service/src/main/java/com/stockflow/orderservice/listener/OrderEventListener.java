@@ -17,7 +17,7 @@ public class OrderEventListener {
 
     private final OrderService orderService;
 
-    @RabbitListener(queues = "${stockflow.rabbitmq.queue.order}")
+    @RabbitListener(queues = "${stockflow.rabbitmq.queue.stock-reserved}")
     public void handleStockReservedEvent(StockReservedEvent event) {
         log.info("Evento StockReservado recibido para pedido: {}", event.getNumeroPedido());
         CambioEstadoRequest request = new CambioEstadoRequest();
@@ -25,7 +25,7 @@ public class OrderEventListener {
         orderService.cambiarEstadoPorNumero(event.getNumeroPedido(), request);
     }
 
-    @RabbitListener(queues = "${stockflow.rabbitmq.queue.order}")
+    @RabbitListener(queues = "${stockflow.rabbitmq.queue.stock-failed}")
     public void handleStockFailedEvent(StockFailedEvent event) {
         log.error("Evento StockFallido recibido para pedido: {}. Razón: {}", event.getNumeroPedido(), event.getRazon());
         CambioEstadoRequest request = new CambioEstadoRequest();
